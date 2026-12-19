@@ -86,14 +86,12 @@ Architecture`.
   which file is plottable, what the numbers mean — is decided in the browser by
   a `MetricReaderContribution` (`format` / `patterns` / `claims(text)` /
   `read(source, request)`) contributed by `plugins/molrs` (in `apps/web/src/`),
-  which parses via **molrs-wasm**. A chart therefore comes straight from
+  which parses via **`@molcrafts/molwasm`**, built from the pinned molpy. A chart therefore comes straight from
   `log.lammps` with no server-side parsing, and adding a format needs no server
   change. There is no `/molplot` read route and no format endpoint;
   `molplot/ingest` (persist to the WAL) is the only server-side format path
-  that remains. `@molcrafts/molrs` is imported **only** through `lib/molrs.ts`
-  (one WASM instance; no plugin depends on another) and every export is
-  feature-detected, so a binding that predates an export disables that format
-  instead of crashing. Nothing is privileged — molab's own `*.mlp.jsonl` is
+  that remains. `@molcrafts/molwasm` is imported **only** through `lib/molrs.ts`
+  (one WASM instance; no plugin depends on another). Nothing is privileged — molab's own `*.mlp.jsonl` is
   contributed like any other format. **The viewer sets the resolution, in
   simulation steps**: molplot passes `MetricReadRequest.stepInterval` ("a point
   every 10 000 steps") and each reader thins **per series** on the step axis.
@@ -103,8 +101,8 @@ Architecture`.
   count it cannot know. A record with no step is a one-off scalar and is always
   kept. Readers cache parsed tables by `path@revision` so a re-read re-slices
   instead of re-parsing. Server-side, the same formats reach `ingest_run`
-  through the `molcrafts.metric_readers` entry-point group (molpy →
-  molrs-python) — one Rust parser, two bindings, never two implementations.
+  through the `molcrafts.metric_readers` entry-point group (molpy's
+  Python binding) — one Rust parser, two bindings, never two implementations.
   `molab.plugins.metrics` still owns the *writing* surface
   (`executions/eNN/<stem>.mlp.jsonl` WAL, default `metrics.mlp.jsonl` beside
   `run.log`) through the `workspace.metrics_seam` inversion seam; ingest

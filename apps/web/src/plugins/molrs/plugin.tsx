@@ -6,7 +6,7 @@ import type {
   MetricRecordSample,
   MetricSourceInput,
 } from "@/lib/contribution-types";
-import { molrsCapabilities, readLammpsLogThermo, type ThermoTable } from "@/lib/molrs";
+import { readLammpsLogThermo, type ThermoTable } from "@/lib/molrs";
 import { thermoRecords, walRecords } from "./formats";
 
 /**
@@ -17,10 +17,6 @@ import { thermoRecords, walRecords } from "./formats";
  * straight from `log.lammps` with no server-side conversion and no
  * intermediate file. Any other package contributes a format the same way, and
  * molplot treats it identically — molab's own WAL included.
- *
- * The LAMMPS reader is registered only when the installed WASM build actually
- * exports it: offering a format that then fails on click is worse than not
- * offering it at all.
  */
 
 /**
@@ -68,8 +64,6 @@ export const MLP_JSONL_READER: MetricReaderContribution = {
 
 export const LAMMPS_LOG_READER: MetricReaderContribution = {
   id: "molrs:lammps-log",
-  // Stamped explicitly: this one registers after `activate` has returned, so
-  // there is no active-plugin window left to inherit from.
   pluginId: "molrs",
   format: "lammps_log",
   label: "LAMMPS log",
@@ -88,13 +82,7 @@ const molrsPlugin: MolabPluginModule = {
   description: "Reads solver logs and metric files in the browser via WASM.",
   activate: (_api: PluginAPI) => {
     registerMetricReaderContribution(MLP_JSONL_READER);
-
-    void molrsCapabilities().then((capabilities) => {
-      if (!capabilities.lammpsLog) {
-        return;
-      }
-      registerMetricReaderContribution(LAMMPS_LOG_READER);
-    });
+    registerMetricReaderContribution(LAMMPS_LOG_READER);
   },
 };
 
